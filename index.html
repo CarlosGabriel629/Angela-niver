@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Para a Mamis Angela 💙</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Tipografia moderna, arredondada e elegante -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,500;0,600;0,700;0,800;1,600;1,700;1,800&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Fundo azul bonito com profundidade suave */
+    #bg-scene {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      z-index: 0;
+      background: radial-gradient(circle at 20% 18%, #63a4ff 0%, #3b82f6 48%, #2563eb 100%);
+      transition: background 0.4s ease;
+    }
+
+    /* Camada das flores flutuantes */
+    #flowers-stage {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      z-index: 45;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    /* Cartão central branco limpo */
+    .minimal-card {
+      position: relative;
+      z-index: 10;
+      width: 92%;
+      max-width: 430px;
+      background: #ffffff;
+      border-radius: 26px;
+      padding: 28px 22px 26px;
+      box-shadow: 0 24px 60px rgba(15, 35, 95, 0.25);
+      text-align: center;
+      animation: cardEnter 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes cardEnter {
+      0% {
+        opacity: 0;
+        transform: translateY(16px) scale(0.97);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Título principal */
+    .card-title {
+      color: #1d4ed8;
+      font-weight: 800;
+      font-size: clamp(1.38rem, 4.6vw, 1.72rem);
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+    }
+
+    /* Baralho de Polaroids (1 carta na frente + cartas empilhadas atrás) */
+    .deck-viewport {
+      position: relative;
+      width: 100%;
+      max-width: 245px;
+      height: 270px;
+      margin: 18px auto 10px;
+      perspective: 1100px;
+      user-select: none;
+      touch-action: pan-y;
+    }
+
+    /* Cartas decorativas atrás para dar efeito de pilha */
+    .stack-back-2 {
+      position: absolute;
+      inset: 0;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      transform: rotate(6deg) translate(8px, 6px) scale(0.94);
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
+      z-index: 1;
+    }
+
+    .stack-back-1 {
+      position: absolute;
+      inset: 0;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      transform: rotate(-4.5deg) translate(-7px, 4px) scale(0.97);
+      box-shadow: 0 10px 22px rgba(15, 23, 42, 0.1);
+      z-index: 2;
+    }
+
+    /* Carta ativa da frente */
+    .polaroid-active-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      z-index: 3;
+      cursor: pointer;
+      perspective: 1100px;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    }
+
+    .polaroid-active-wrap:active {
+      cursor: grabbing;
+    }
+
+    /* Container 3D que gira ao clicar */
+    .polaroid-flipper {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      -webkit-transform-style: preserve-3d;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .polaroid-flipper.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    /* Frente e verso da polaroid */
+    .polaroid-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 10px 10px 30px;
+      box-shadow: 0 14px 32px rgba(15, 35, 95, 0.16);
+      display: flex;
+      flex-direction: column;
+      transform: rotateY(0deg);
+    }
+
+    /* Verso da polaroid (mensagem secreta da foto) */
+    .polaroid-back {
+      transform: rotateY(180deg);
+      background: linear-gradient(160deg, #eff6ff 0%, #dbeafe 100%);
+      border: 1.5px solid #bfdbfe;
+      padding: 18px 16px;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .photo-box {
+      width: 100%;
+      flex: 1;
+      border-radius: 11px;
+      background: #eff6ff;
+      border: 1.5px dashed #93c5fd;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .photo-box.has-image {
+      border: none;
+      background: #0f172a;
+    }
+
+    .photo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+    }
+
+    /* Caixa da mensagem principal */
+    .message-area {
+      color: #334155;
+      font-weight: 500;
+      font-size: clamp(0.92rem, 3.4vw, 0.99rem);
+      line-height: 1.6;
+      min-height: 68px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    .message-area:focus {
+      background: #eff6ff;
+      border-color: #3b82f6;
+    }
+
+    .message-area.final-mode {
+      background: transparent;
+      border: none;
+      padding: 4px 2px;
+      min-height: auto;
+    }
+
+    .card-signature {
+      color: #1d4ed8;
+      font-weight: 800;
+      font-style: italic;
+      font-size: 0.94rem;
+    }
+
+    .action-pill {
+      background: #2563eb;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.86rem;
+      padding: 10px 22px;
+      border-radius: 999px;
+      border: none;
+      box-shadow: 0 10px 22px rgba(37, 99, 235, 0.28);
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    .action-pill:hover {
+      background: #1d4ed8;
+      transform: translateY(-1px);
+    }
+
+    .action-pill:active {
+      transform: scale(0.96);
+    }
+
+    .tone-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .tone-dot:hover {
+      transform: scale(1.15);
+    }
+  </style>
+</head>
+<body class="flex items-center justify-center min-h-[100dvh] p-4">
+
+  <!-- Fundo Azul -->
+  <div id="bg-scene"></div>
+
+  <!-- Palco das Flores -->
+  <div id="flowers-stage"></div>
+
+  <!-- Seletor de Tons de Azul (canto inferior esquerdo) -->
+  <div id="tone-bar" class="fixed bottom-3 left-3 z-30 flex items-center gap-2 px-3 py-2 rounded-full bg-white/85 backdrop-blur-md shadow-md">
+    <span class="text-[11px] font-extrabold text-slate-600">Fundo:</span>
+    <button type="button" class="tone-dot" data-bg="radial-gradient(circle at 20% 18%, #63a4ff 0%, #3b82f6 48%, #2563eb 100%)" style="background:#3b82f6" title="Azul Sereno"></button>
+    <button type="button" class="tone-dot" data-bg="radial-gradient(circle at 20% 18%, #93c5fd 0%, #60a5fa 50%, #3b82f6 100%)" style="background:#60a5fa" title="Azul Céu"></button>
+    <button type="button" class="tone-dot" data-bg="radial-gradient(circle at 20% 18%, #38bdf8 0%, #0284c7 52%, #0369a1 100%)" style="background:#0284c7" title="Azul Oceano"></button>
+    <button type="button" class="tone-dot" data-bg="radial-gradient(circle at 20% 18%, #4f46e5 0%, #1d4ed8 55%, #1e3a8a 100%)" style="background:#1e3a8a" title="Azul Noite"></button>
+  </div>
+
+  <!-- Botões de Edição & Exportação (canto inferior direito) -->
+  <div id="editor-actions" class="fixed bottom-3 right-3 z-30 flex flex-wrap items-center justify-end gap-2">
+    <button id="toggle-edit-btn" type="button" class="px-3 py-2 rounded-full bg-white/90 hover:bg-white text-slate-700 text-xs font-extrabold shadow-md backdrop-blur-md transition cursor-pointer">
+      👁️ Ver como ela vai ver
+    </button>
+    <button id="download-html-btn" type="button" class="px-3.5 py-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-md transition cursor-pointer">
+      💾 Baixar site pronto (index.html)
+    </button>
+  </div>
+
+  <!-- Toast discreto -->
+  <div id="status-toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-full bg-slate-900/90 text-white text-xs font-bold shadow-lg backdrop-blur-md text-center max-w-[90vw]"></div>
+
+  <!-- Cartão Central -->
+  <main class="minimal-card">
+    <!-- 1. Título -->
+    <h1 id="main-title" class="card-title cursor-pointer">
+      Feliz Aniversário mamis🩵
+    </h1>
+
+    <!-- 2. Baralho Interativo de Fotos (1 quadradinho empilhado + flip 3D + swipe) -->
+    <div class="deck-viewport" id="deck-viewport">
+      <div class="stack-back-2"></div>
+      <div class="stack-back-1"></div>
+
+      <div class="polaroid-active-wrap" id="active-card">
+        <div class="polaroid-flipper" id="card-flipper">
+          <!-- Frente: Foto -->
+          <div class="polaroid-face">
+            <div class="photo-box" id="photo-box">
+              <span class="text-2xl mb-1">📸</span>
+              <span class="text-xs font-extrabold text-blue-600">Foto 1</span>
+              <span class="text-[11px] text-slate-400 mt-0.5 px-3">Use o botão abaixo para colocar a foto</span>
+            </div>
+            <div class="mt-2 flex items-center justify-between px-1 text-[11px] font-bold text-slate-400">
+              <span id="card-counter">1 / 4</span>
+              <span class="text-blue-500">Toque p/ virar ↻</span>
+            </div>
+          </div>
+
+          <!-- Verso: Mensagem secreta da foto -->
+          <div class="polaroid-face polaroid-back">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-blue-600">
+              💌 Memória #<span id="back-number">1</span>
+            </span>
+            <p id="back-message-display" class="text-sm font-semibold text-slate-700 leading-relaxed my-auto px-1">
+              Esse seu sorriso lindo ilumina tudo ao redor, Mamis! 💙
+            </p>
+            <span class="text-[11px] font-bold text-blue-500">
+              Toque p/ voltar • Arraste p/ próxima →
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navegação entre fotos (setas e bolinhas) -->
+    <div class="flex items-center justify-center gap-3 mt-1 mb-3">
+      <button id="prev-card-btn" type="button" aria-label="Foto anterior" class="w-7 h-7 rounded-full bg-blue-50 hover:bg-blue-100 text-blue-700 font-extrabold text-xs flex items-center justify-center cursor-pointer">
+        ←
+      </button>
+      <div id="deck-dots" class="flex items-center gap-1.5"></div>
+      <button id="next-card-btn" type="button" aria-label="Próxima foto" class="w-7 h-7 rounded-full bg-blue-50 hover:bg-blue-100 text-blue-700 font-extrabold text-xs flex items-center justify-center cursor-pointer">
+        →
+      </button>
+    </div>
+
+    <!-- 3. Mensagem Principal -->
+    <div id="mamis-message" contenteditable="true" spellcheck="true" class="message-area">Querida mamis, hoje é o seu dia e eu espero que ele seja tão especial e lindo quanto você é para mim. Te agradeço de coração por tudo o que você faz por mim todos os dias. Sou muito grata por ter uma mãe tão paciente, cuidadosa e incrível como você. Que esse novo ciclo seja repleto de saúde, alegrias e memórias inesquecíveis ao seu lado! Te amo muito!</div>
+
+    <!-- Barra de Edição Rápida da Carta Atual -->
+    <div id="card-editor-panel" class="mt-3 p-3 rounded-2xl bg-blue-50/90 border border-blue-200 text-left space-y-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-1.5">
+        <span class="text-[11px] font-extrabold text-blue-800">
+          Editando Carta #<span id="edit-card-num">1</span>
+        </span>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <label for="multi-photo-input" class="px-2.5 py-1 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-extrabold cursor-pointer transition">
+            🖼️ Selecionar as 4 fotos
+          </label>
+          <input id="multi-photo-input" type="file" accept="image/*" multiple class="hidden" />
+          <label for="photo-file-input" class="px-2.5 py-1 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-extrabold cursor-pointer transition">
+            📷 Trocar esta
+          </label>
+          <input id="photo-file-input" type="file" accept="image/*" class="hidden" />
+          <button id="add-card-btn" type="button" class="px-2.5 py-1 rounded-full bg-emerald-100 hover:bg-emerald-200 text-emerald-800 text-[11px] font-extrabold cursor-pointer transition">
+            + Foto
+          </button>
+          <button id="remove-card-btn" type="button" class="px-2 py-1 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-700 text-[11px] font-extrabold cursor-pointer transition" title="Remover esta carta">
+            🗑️
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <label for="back-text-input" class="block text-[11px] font-bold text-slate-600 mb-1">
+          💌 Texto no verso desta foto (ao clicar na foto):
+        </label>
+        <textarea id="back-text-input" rows="2" placeholder="Escreva uma lembrança especial..." class="w-full rounded-xl border border-blue-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 focus:border-blue-500 focus:outline-none"></textarea>
+      </div>
+    </div>
+
+    <!-- 4. Assinatura -->
+    <p class="card-signature mt-4">
+      Com todo o meu amor! 💙
+    </p>
+
+    <!-- 5. Botão de Flores -->
+    <div class="mt-4">
+      <button id="send-flowers-btn" type="button" class="action-pill">
+        Mandar flores 🌸
+      </button>
+    </div>
+  </main>
+
+  <script>
+    var STORAGE_KEY = 'mamis_angela_presente_v4';
+
+    // Dados iniciais do baralho
+    var defaultCards = [
+      { img: 'assets/images/1000190325.jpg', backText: 'Amo seu jeitinho unico' },
+      { img: 'assets/images/14b29de9-b8c3-4990-9040-ee9580aa1616.jpg', backText: 'Sempre nos momentos mais engraçados estamos juntas' },
+      { img: 'assets/images/3ccdc360-f5cf-49b9-b67f-b93772ca88e1.jpg', backText: 'Desde sempre juntas, vivendo os melhores momentos' },
+      { img: 'assets/images/1000190320.jpg', backText: 'Obrigada por todo carinho, paciência e amor de sempre! Te amo muito🌸' }
+    ];
+
+    var cardsData = window.__MAMIS_DECK_DATA__ || defaultCards;
+    var isPreviewMode = Boolean(window.__MAMIS_LOCKED__);
+
+    var currentIndex = 0;
+    var isFlipped = false;
+
+    // Elementos do DOM
+    var bgScene = document.getElementById('bg-scene');
+    var activeCard = document.getElementById('active-card');
+    var cardFlipper = document.getElementById('card-flipper');
+    var photoBox = document.getElementById('photo-box');
+    var cardCounter = document.getElementById('card-counter');
+    var backNumber = document.getElementById('back-number');
+    var backMessageDisplay = document.getElementById('back-message-display');
+    var deckDots = document.getElementById('deck-dots');
+
+    var cardEditorPanel = document.getElementById('card-editor-panel');
+    var editCardNum = document.getElementById('edit-card-num');
+    var multiPhotoInput = document.getElementById('multi-photo-input');
+    var photoFileInput = document.getElementById('photo-file-input');
+    var backTextInput = document.getElementById('back-text-input');
+    var addCardBtn = document.getElementById('add-card-btn');
+    var removeCardBtn = document.getElementById('remove-card-btn');
+
+    var toggleEditBtn = document.getElementById('toggle-edit-btn');
+    var downloadHtmlBtn = document.getElementById('download-html-btn');
+    var mamisMessage = document.getElementById('mamis-message');
+    var statusToast = document.getElementById('status-toast');
+
+    function showToast(msg) {
+      statusToast.textContent = msg;
+      statusToast.classList.remove('hidden');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(function () {
+        statusToast.classList.add('hidden');
+      }, 3600);
+    }
+
+    // Salva automaticamente no navegador
+    function saveState() {
+      if (window.__MAMIS_LOCKED__) return;
+      try {
+        var payload = {
+          cards: cardsData,
+          mainMessage: mamisMessage.innerText.trim(),
+          bg: bgScene.style.background || ''
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch (err) {
+        // Ignora limite de cota se houver muitas imagens grandes
+      }
+    }
+
+    // Carrega dados salvos anteriormente no navegador
+    function loadSavedState() {
+      if (window.__MAMIS_DECK_DATA__) return;
+      try {
+        var raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        var parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.cards) && parsed.cards.length > 0) {
+          cardsData = parsed.cards;
+        }
+        if (parsed && typeof parsed.mainMessage === 'string' && parsed.mainMessage.trim().length > 0) {
+          mamisMessage.innerText = parsed.mainMessage;
+        }
+        if (parsed && parsed.bg) {
+          bgScene.style.background = parsed.bg;
+        }
+      } catch (err) {
+        // Mantém valores padrão
+      }
+    }
+
+    // Renderiza a carta atual do baralho
+    function renderDeck() {
+      if (currentIndex >= cardsData.length) currentIndex = 0;
+      if (currentIndex < 0) currentIndex = cardsData.length - 1;
+
+      var item = cardsData[currentIndex];
+      var num = currentIndex + 1;
+      var total = cardsData.length;
+
+      cardCounter.textContent = num + ' / ' + total;
+      backNumber.textContent = num;
+      editCardNum.textContent = num;
+      backMessageDisplay.textContent = item.backText || 'Uma lembrança muito especial com você, Mamis! 💙';
+      backTextInput.value = item.backText || '';
+
+      photoBox.innerHTML = '';
+      if (item.img) {
+        photoBox.classList.add('has-image');
+        var imgEl = document.createElement('img');
+        imgEl.src = item.img;
+        imgEl.alt = 'Foto ' + num + ' da Mamis Angela';
+        imgEl.onerror = function () {
+          photoBox.classList.remove('has-image');
+          photoBox.innerHTML =
+            '<span class="text-2xl mb-1">📸</span>' +
+            '<span class="text-xs font-extrabold text-blue-600">Foto ' + num + '</span>';
+        };
+        photoBox.appendChild(imgEl);
+      } else {
+        photoBox.classList.remove('has-image');
+        photoBox.innerHTML =
+          '<span class="text-2xl mb-1">📸</span>' +
+          '<span class="text-xs font-extrabold text-blue-600">Foto ' + num + '</span>' +
+          '<span class="text-[11px] text-slate-400 mt-0.5 px-3">Use o botão abaixo para colocar a foto</span>';
+      }
+
+      // Bolinhas indicadoras
+      deckDots.innerHTML = '';
+      for (var i = 0; i < total; i++) {
+        (function (idx) {
+          var dot = document.createElement('button');
+          dot.type = 'button';
+          dot.setAttribute('aria-label', 'Ir para foto ' + (idx + 1));
+          dot.className =
+            idx === currentIndex
+              ? 'w-5 h-2 rounded-full bg-blue-600 transition-all cursor-pointer'
+              : 'w-2 h-2 rounded-full bg-blue-200 hover:bg-blue-400 transition-all cursor-pointer';
+          dot.addEventListener('click', function () {
+            if (idx !== currentIndex) {
+              goToCard(idx, idx > currentIndex ? 'left' : 'right');
+            }
+          });
+          deckDots.appendChild(dot);
+        })(i);
+      }
+    }
+
+    // Transição deslizando para a próxima/anterior carta
+    function goToCard(newIndex, direction) {
+      var exitX = direction === 'left' ? -130 : 130;
+      var exitRot = direction === 'left' ? -12 : 12;
+
+      activeCard.style.transition = 'transform 0.24s ease-out, opacity 0.22s ease-out';
+      activeCard.style.transform = 'translateX(' + exitX + 'px) rotate(' + exitRot + 'deg)';
+      activeCard.style.opacity = '0';
+
+      setTimeout(function () {
+        isFlipped = false;
+        cardFlipper.classList.remove('is-flipped');
+        currentIndex = (newIndex + cardsData.length) % cardsData.length;
+        renderDeck();
+
+        activeCard.style.transition = 'none';
+        activeCard.style.transform = 'translateX(' + -exitX * 0.45 + 'px) rotate(' + -exitRot * 0.4 + 'deg)';
+
+        void activeCard.offsetWidth;
+
+        activeCard.style.transition = 'transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease';
+        activeCard.style.transform = 'translateX(0px) rotate(0deg)';
+        activeCard.style.opacity = '1';
+      }, 210);
+    }
+
+    // Gestos de Arrastar (Swipe) para esquerda/direita + Clique para virar em 3D
+    var startX = 0;
+    var startY = 0;
+    var currentDx = 0;
+    var isDragging = false;
+    var hasDragged = false;
+
+    function onPointerDown(clientX, clientY) {
+      startX = clientX;
+      startY = clientY;
+      currentDx = 0;
+      isDragging = true;
+      hasDragged = false;
+      activeCard.style.transition = 'none';
+    }
+
+    function onPointerMove(clientX, clientY) {
+      if (!isDragging) return;
+      var dx = clientX - startX;
+      var dy = clientY - startY;
+
+      if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {
+        hasDragged = true;
+        currentDx = dx;
+        var rot = dx * 0.06;
+        activeCard.style.transform = 'translateX(' + dx + 'px) rotate(' + rot + 'deg)';
+      }
+    }
+
+    function onPointerUp() {
+      if (!isDragging) return;
+      isDragging = false;
+
+      if (hasDragged) {
+        if (currentDx < -55) {
+          goToCard(currentIndex + 1, 'left');
+        } else if (currentDx > 55) {
+          goToCard(currentIndex - 1, 'right');
+        } else {
+          activeCard.style.transition = 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)';
+          activeCard.style.transform = 'translateX(0px) rotate(0deg)';
+        }
+      } else {
+        // Reseta qualquer transform do container pai para não interferir na perspectiva 3D
+        activeCard.style.transition = 'none';
+        activeCard.style.transform = '';
+        isFlipped = !isFlipped;
+        if (isFlipped) {
+          cardFlipper.classList.add('is-flipped');
+        } else {
+          cardFlipper.classList.remove('is-flipped');
+        }
+      }
+    }
+
+    // Eventos de Mouse
+    activeCard.addEventListener('mousedown', function (e) {
+      if (e.button !== 0) return;
+      onPointerDown(e.clientX, e.clientY);
+    });
+    window.addEventListener('mousemove', function (e) {
+      onPointerMove(e.clientX, e.clientY);
+    });
+    window.addEventListener('mouseup', function () {
+      onPointerUp();
+    });
+
+    // Eventos de Toque (Celular / Tablet)
+    activeCard.addEventListener(
+      'touchstart',
+      function (e) {
+        var t = e.touches[0];
+        onPointerDown(t.clientX, t.clientY);
+      },
+      { passive: true }
+    );
+    activeCard.addEventListener(
+      'touchmove',
+      function (e) {
+        var t = e.touches[0];
+        onPointerMove(t.clientX, t.clientY);
+      },
+      { passive: true }
+    );
+    activeCard.addEventListener('touchend', function () {
+      onPointerUp();
+    });
+
+    // Botões de setas
+    document.getElementById('prev-card-btn').addEventListener('click', function () {
+      goToCard(currentIndex - 1, 'right');
+    });
+    document.getElementById('next-card-btn').addEventListener('click', function () {
+      goToCard(currentIndex + 1, 'left');
+    });
+
+    // Compressão e conversão de foto para Base64
+    function compressImageFile(file, callback) {
+      var reader = new FileReader();
+      reader.onload = function (ev) {
+        var img = new Image();
+        img.onload = function () {
+          var maxSide = 900;
+          var w = img.width;
+          var h = img.height;
+          if (w > maxSide || h > maxSide) {
+            if (w > h) {
+              h = Math.round((h * maxSide) / w);
+              w = maxSide;
+            } else {
+              w = Math.round((w * maxSide) / h);
+              h = maxSide;
+            }
+          }
+          var canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          var ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          callback(canvas.toDataURL('image/jpeg', 0.85));
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // Selecionar várias fotos de uma vez
+    multiPhotoInput.addEventListener('change', function (e) {
+      var files = e.target.files;
+      if (!files || files.length === 0) return;
+      var total = files.length;
+      var loaded = 0;
+      for (var i = 0; i < total; i++) {
+        (function (idx, file) {
+          compressImageFile(file, function (dataUrl) {
+            if (!cardsData[idx]) {
+              cardsData[idx] = {
+                img: dataUrl,
+                backText: 'Uma memória especial com você, Mamis! 💙'
+              };
+            } else {
+              cardsData[idx].img = dataUrl;
+            }
+            loaded++;
+            if (loaded === total) {
+              currentIndex = 0;
+              isFlipped = false;
+              cardFlipper.classList.remove('is-flipped');
+              renderDeck();
+              saveState();
+              showToast(total + ' foto(s) carregada(s) e salva(s)!');
+            }
+          });
+        })(i, files[i]);
+      }
+      multiPhotoInput.value = '';
+    });
+
+    // Trocar apenas a foto atual
+    photoFileInput.addEventListener('change', function (e) {
+      var file = e.target.files && e.target.files[0];
+      if (!file) return;
+      compressImageFile(file, function (dataUrl) {
+        cardsData[currentIndex].img = dataUrl;
+        renderDeck();
+        saveState();
+        showToast('Foto ' + (currentIndex + 1) + ' adicionada e salva!');
+      });
+      photoFileInput.value = '';
+    });
+
+    // Editar texto do verso em tempo real
+    backTextInput.addEventListener('input', function () {
+      cardsData[currentIndex].backText = backTextInput.value;
+      backMessageDisplay.textContent =
+        backTextInput.value || 'Uma lembrança muito especial com você, Mamis! 💙';
+      saveState();
+    });
+
+    // Salvar mensagem principal ao digitar
+    mamisMessage.addEventListener('input', function () {
+      saveState();
+    });
+
+    // Adicionar nova carta ao baralho
+    addCardBtn.addEventListener('click', function () {
+      cardsData.push({
+        img: '',
+        backText: 'Mais um momento especial guardado com muito carinho! 💙'
+      });
+      isFlipped = false;
+      cardFlipper.classList.remove('is-flipped');
+      currentIndex = cardsData.length - 1;
+      renderDeck();
+      saveState();
+      showToast('Nova carta adicionada! Total: ' + cardsData.length);
+    });
+
+    // Remover carta atual
+    removeCardBtn.addEventListener('click', function () {
+      if (cardsData.length <= 1) {
+        showToast('Deixe pelo menos 1 foto no baralho!');
+        return;
+      }
+      cardsData.splice(currentIndex, 1);
+      isFlipped = false;
+      cardFlipper.classList.remove('is-flipped');
+      if (currentIndex >= cardsData.length) currentIndex = cardsData.length - 1;
+      renderDeck();
+      saveState();
+      showToast('Carta removida.');
+    });
+
+    // Trocar tom de azul do fundo
+    var toneDots = document.querySelectorAll('.tone-dot');
+    for (var d = 0; d < toneDots.length; d++) {
+      toneDots[d].addEventListener('click', function () {
+        bgScene.style.background = this.getAttribute('data-bg');
+        saveState();
+      });
+    }
+
+    // Alternar entre modo Edição e Prévia Final
+    toggleEditBtn.addEventListener('click', function () {
+      isPreviewMode = !isPreviewMode;
+      if (isPreviewMode) {
+        cardEditorPanel.classList.add('hidden');
+        document.getElementById('tone-bar').classList.add('hidden');
+        mamisMessage.setAttribute('contenteditable', 'false');
+        mamisMessage.classList.add('final-mode');
+        toggleEditBtn.textContent = '✏️ Voltar a editar';
+      } else {
+        cardEditorPanel.classList.remove('hidden');
+        document.getElementById('tone-bar').classList.remove('hidden');
+        mamisMessage.setAttribute('contenteditable', 'true');
+        mamisMessage.classList.remove('final-mode');
+        toggleEditBtn.textContent = '👁️ Ver como ela vai ver';
+      }
+    });
+
+    // Baixar arquivo index.html pronto e definitivo com todas as fotos e textos embutidos
+    downloadHtmlBtn.addEventListener('click', function () {
+      try {
+        var cloneDoc = document.documentElement.cloneNode(true);
+
+        var clonedEditor = cloneDoc.querySelector('#card-editor-panel');
+        var clonedToneBar = cloneDoc.querySelector('#tone-bar');
+        var clonedActions = cloneDoc.querySelector('#editor-actions');
+        var clonedToast = cloneDoc.querySelector('#status-toast');
+        var clonedFlowers = cloneDoc.querySelector('#flowers-stage');
+        var clonedMsg = cloneDoc.querySelector('#mamis-message');
+
+        if (clonedEditor) clonedEditor.remove();
+        if (clonedToneBar) clonedToneBar.remove();
+        if (clonedActions) clonedActions.remove();
+        if (clonedToast) clonedToast.remove();
+        if (clonedFlowers) clonedFlowers.innerHTML = '';
+
+        if (clonedMsg) {
+          clonedMsg.setAttribute('contenteditable', 'false');
+          clonedMsg.classList.add('final-mode');
+          clonedMsg.textContent = mamisMessage.innerText.trim();
+        }
+
+        var safeJson = JSON.stringify(cardsData).replace(/</g, '\\u003c');
+        var dataScript = cloneDoc.ownerDocument.createElement('script');
+        dataScript.textContent =
+          'window.__MAMIS_DECK_DATA__ = ' + safeJson + '; window.__MAMIS_LOCKED__ = true;';
+        cloneDoc.querySelector('head').appendChild(dataScript);
+
+        var finalHtml = '<!DOCTYPE html>\n' + cloneDoc.outerHTML;
+        var blob = new Blob([finalHtml], { type: 'text/html;charset=utf-8' });
+        var url = URL.createObjectURL(blob);
+        var link = document.createElement('a');
+        link.href = url;
+        link.download = 'index.html';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+
+        showToast('Site pronto baixado (index.html)! Pode subir no Netlify Drop.');
+      } catch (err) {
+        showToast('Erro ao gerar o arquivo HTML.');
+      }
+    });
+
+    // Animação de Flores
+    var flowersStage = document.getElementById('flowers-stage');
+    var sendFlowersBtn = document.getElementById('send-flowers-btn');
+    var mainTitle = document.getElementById('main-title');
+    var activeFlowers = [];
+
+    var flowerPalettes = [
+      { petal: '#ffffff', inner: '#dbeafe', center: '#3b82f6' },
+      { petal: '#93c5fd', inner: '#eff6ff', center: '#1d4ed8' },
+      { petal: '#fbcfe8', inner: '#fdf2f8', center: '#ec4899' },
+      { petal: '#fde68a', inner: '#fefce8', center: '#f59e0b' }
+    ];
+
+    function createFlowerSVG(sizePx) {
+      var svgNS = 'http://www.w3.org/2000/svg';
+      var pal = flowerPalettes[Math.floor(Math.random() * flowerPalettes.length)];
+      var svg = document.createElementNS(svgNS, 'svg');
+      svg.setAttribute('viewBox', '0 0 40 40');
+      svg.setAttribute('width', sizePx);
+      svg.setAttribute('height', sizePx);
+      svg.style.display = 'block';
+
+      for (var i = 0; i < 5; i++) {
+        var angle = i * 72;
+        var petal = document.createElementNS(svgNS, 'ellipse');
+        petal.setAttribute('cx', '20');
+        petal.setAttribute('cy', '9');
+        petal.setAttribute('rx', '5.5');
+        petal.setAttribute('ry', '8.5');
+        petal.setAttribute('fill', pal.petal);
+        petal.setAttribute('transform', 'rotate(' + angle + ' 20 20)');
+        svg.appendChild(petal);
+      }
+
+      var center = document.createElementNS(svgNS, 'circle');
+      center.setAttribute('cx', '20');
+      center.setAttribute('cy', '20');
+      center.setAttribute('r', '5');
+      center.setAttribute('fill', pal.center);
+      svg.appendChild(center);
+
+      return svg;
+    }
+
+    function spawnFlower(x, y, vx, vy, size) {
+      var wrapper = document.createElement('div');
+      wrapper.style.position = 'absolute';
+      wrapper.style.left = '0px';
+      wrapper.style.top = '0px';
+      wrapper.style.willChange = 'transform, opacity';
+      wrapper.style.filter = 'drop-shadow(0 4px 8px rgba(15, 35, 95, 0.2))';
+      wrapper.appendChild(createFlowerSVG(size));
+      flowersStage.appendChild(wrapper);
+
+      activeFlowers.push({
+        el: wrapper,
+        x: x,
+        y: y,
+        vx: vx,
+        vy: vy,
+        drag: 0.985,
+        wobble: Math.random() * Math.PI * 2,
+        wobbleSpeed: 0.04 + Math.random() * 0.04,
+        rotation: Math.random() * 360,
+        vRot: (Math.random() - 0.5) * 2.5,
+        alpha: 1,
+        decay: 0.004 + Math.random() * 0.003
+      });
+    }
+
+    function launchFlowers(originX, originY) {
+      var w = window.innerWidth;
+      var h = window.innerHeight;
+
+      for (var i = 0; i < 16; i++) {
+        var angle = -Math.PI / 2 + (Math.random() - 0.5) * 2.5;
+        var speed = 3 + Math.random() * 5.2;
+        var size = 24 + Math.floor(Math.random() * 14);
+        spawnFlower(
+          originX - size / 2,
+          originY - size / 2,
+          Math.cos(angle) * speed,
+          Math.sin(angle) * speed - 1.2,
+          size
+        );
+      }
+
+      for (var j = 0; j < 20; j++) {
+        var size2 = 22 + Math.floor(Math.random() * 16);
+        spawnFlower(
+          Math.random() * (w - size2),
+          h + 10 + Math.random() * 80,
+          (Math.random() - 0.5) * 1.4,
+          -(2.4 + Math.random() * 3.4),
+          size2
+        );
+      }
+    }
+
+    sendFlowersBtn.addEventListener('click', function () {
+      var rect = sendFlowersBtn.getBoundingClientRect();
+      launchFlowers(rect.left + rect.width / 2, rect.top + rect.height / 2);
+      sendFlowersBtn.textContent = 'Flores enviadas! 🌸';
+      setTimeout(function () {
+        sendFlowersBtn.textContent = 'Mandar mais flores 🌸';
+      }, 1800);
+    });
+
+    mainTitle.addEventListener('click', function () {
+      var rect = mainTitle.getBoundingClientRect();
+      launchFlowers(rect.left + rect.width / 2, rect.top + rect.height / 2);
+    });
+
+    function animateFlowers() {
+      for (var i = activeFlowers.length - 1; i >= 0; i--) {
+        var item = activeFlowers[i];
+        item.vx *= item.drag;
+        item.vy = item.vy * item.drag - 0.025;
+        item.wobble += item.wobbleSpeed;
+
+        item.x += item.vx + Math.sin(item.wobble) * 1.1;
+        item.y += item.vy;
+        item.rotation += item.vRot;
+        item.alpha -= item.decay;
+
+        if (item.alpha <= 0 || item.y < -60) {
+          item.el.remove();
+          activeFlowers.splice(i, 1);
+          continue;
+        }
+
+        item.el.style.transform =
+          'translate3d(' +
+          item.x.toFixed(1) +
+          'px, ' +
+          item.y.toFixed(1) +
+          'px, 0) rotate(' +
+          item.rotation.toFixed(1) +
+          'deg)';
+        item.el.style.opacity = item.alpha.toFixed(2);
+      }
+      requestAnimationFrame(animateFlowers);
+    }
+
+    // Inicialização completa
+    loadSavedState();
+    if (isPreviewMode) {
+      cardEditorPanel.classList.add('hidden');
+      document.getElementById('tone-bar').classList.add('hidden');
+      mamisMessage.setAttribute('contenteditable', 'false');
+      mamisMessage.classList.add('final-mode');
+      toggleEditBtn.textContent = '✏️ Voltar a editar';
+    }
+    renderDeck();
+    animateFlowers();
+  </script>
+</body>
+</html>
